@@ -22,6 +22,9 @@ p,small{color:var(--mut)}
 button,.btn{font:inherit;font-weight:600;background:var(--acc);color:var(--bg);border:0;border-radius:8px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block}
 .qr{background:#fff;padding:14px;width:208px;margin:12px auto;border-radius:8px}
 .logo{display:block;width:100%;max-width:320px;margin:0 auto 18px;border-radius:20px}
+input[type=text]{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin:6px 0 10px}
+#previa{display:block;width:100%;border-radius:10px;margin:14px 0 10px}
+[hidden]{display:none!important}
 .center{text-align:center;padding:12px 0}
 </style>
 </head>
@@ -40,6 +43,16 @@ button,.btn{font:inherit;font-weight:600;background:var(--acc);color:var(--bg);b
 <h2>Criptomoeda (Binance)</h2>
 <div class="box"><div id="cr"></div><div class="center"><div class="qr" id="qrUsdt"></div><small>Envie apenas USDT (TRC-20) ou TRX, pela rede TRON. Noutra rede, o dinheiro pode perder-se.</small></div></div>
 
+<h2>Já apoiou? Crie a sua imagem</h2>
+<div class="box center">
+<label for="nome">O seu nome</label>
+<input type="text" id="nome" maxlength="40" autocomplete="name">
+<label><input type="checkbox" id="ok"> Confirmo que já apoiei o LeoGo</label><br><br>
+<button id="criar">Criar imagem</button>
+<p id="aviso" role="status"></p>
+<div id="resultado" hidden><img id="previa" alt="A sua imagem de apoio ao LeoGo"><button id="partilhar">Partilhar</button> <button id="guardar">Baixar imagem</button></div>
+</div>
+
 <h2>Partilhar esta página</h2>
 <div class="box center"><div class="qr" id="qrPage"></div><p id="link"></p><button id="down">Baixar código QR</button></div>
 
@@ -49,7 +62,7 @@ button,.btn{font:inherit;font-weight:600;background:var(--acc);color:var(--bg);b
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 // Depois de publicar, pode escrever aqui o link fixo da página (opcional)
-const SITE_URL = "";
+const SITE_URL = "https://mentecientifica13-cloud.github.io/leogo-apoio/";
 
 const MZ = "Gonsalves Eduardo Campira Fernando";
 function rows(id, list){
@@ -113,6 +126,60 @@ down.onclick = () => {
   x.fillStyle = "#fff"; x.fillRect(0,0,220,220); x.drawImage(c,20,20);
   const a = document.createElement("a");
   a.href = out.toDataURL(); a.download = "leogo-qr.png"; a.click();
+};
+
+// Imagem "Já apoiei" (criada no telemóvel; o nome não é enviado nem guardado)
+const $ = id => document.getElementById(id);
+let ficheiro;
+function escrever(x, texto, y, tam, cor){
+  do { x.font = `bold ${tam}px system-ui, sans-serif`; tam -= 2; } while (x.measureText(texto).width > 960);
+  x.fillStyle = cor; x.fillText(texto, 540, y);
+}
+$("criar").onclick = () => {
+  const nome = $("nome").value.trim().replace(/\s+/g, " ");
+  const aviso = $("aviso");
+  if (!nome) return aviso.textContent = "Escreva o seu nome.";
+  if (!$("ok").checked) return aviso.textContent = "Marque a confirmação de apoio.";
+  if (!window.QRCode) return aviso.textContent = "Não foi possível carregar o QR. Verifique a internet e actualize a página.";
+  aviso.textContent = "";
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+  const x = c.getContext("2d"), logo = document.querySelector(".logo");
+  x.fillStyle = "#005bef"; x.fillRect(0, 0, 1080, 1350);
+  x.textAlign = "center";
+  const k = logo.naturalWidth / 1254;
+  x.drawImage(logo, 60*k, 140*k, 1134*k, 880*k, 300, 20, 480, 372);
+  escrever(x, "Eu,", 465, 52, "#fff");
+  escrever(x, nome, 555, 84, "#fff");
+  escrever(x, "JÁ APOIEI", 685, 130, "#ffe600");
+  escrever(x, "o projecto LeoGo", 750, 46, "#fff");
+  x.fillStyle = "#fff"; x.fillRect(0, 820, 1080, 530);
+  const d = document.createElement("div");
+  new QRCode(d, {text: SITE_URL, width: 420, height: 420, colorDark: "#00257a", correctLevel: QRCode.CorrectLevel.H});
+  x.drawImage(d.querySelector("canvas"), 330, 850);
+  x.fillStyle = "#fff"; x.fillRect(492, 1012, 96, 96);
+  x.drawImage(logo, 497, 1017, 86, 86);
+  escrever(x, "Apoie também! Aponte a câmara ao código QR.", 1305, 34, "#14213d");
+  escrever(x, SITE_URL.replace("https://", ""), 1340, 30, "#005bef");
+  c.toBlob(b => {
+    ficheiro = new File([b], "apoiei-leogo.png", {type: "image/png"});
+    URL.revokeObjectURL($("previa").src);
+    $("previa").src = URL.createObjectURL(b);
+    $("resultado").hidden = false;
+  });
+};
+function baixar(){
+  const a = document.createElement("a");
+  a.href = $("previa").src; a.download = ficheiro.name; a.click();
+}
+$("guardar").onclick = baixar;
+$("partilhar").onclick = async () => {
+  const dados = {files: [ficheiro], text: "Já apoiei o LeoGo! Apoie também: " + SITE_URL};
+  if (navigator.canShare && navigator.canShare(dados)){
+    try { await navigator.share(dados); } catch {}
+  } else {
+    baixar();
+    $("aviso").textContent = "A imagem foi baixada. Envie-a pelo WhatsApp ou pelas redes sociais.";
+  }
 };
 </script>
 </body>
