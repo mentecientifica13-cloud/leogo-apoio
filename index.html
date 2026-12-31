@@ -17,7 +17,7 @@ p,small{color:var(--mut)}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 14px}
 .row{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border:0}
-.row div{flex:1;min-width:0;word-break:break-all}
+.row div{flex:1;min-width:0;overflow-wrap:anywhere}
 .row small{display:block}
 button,.btn{font:inherit;font-weight:600;background:var(--acc);color:var(--bg);border:0;border-radius:8px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block}
 .qr{background:#fff;padding:14px;width:208px;margin:12px auto;border-radius:8px}
@@ -26,6 +26,15 @@ input[type=text]{font:inherit;width:100%;padding:10px;border:1px solid var(--lin
 #previa{display:block;width:100%;border-radius:10px;margin:14px 0 10px}
 [hidden]{display:none!important}
 .center{text-align:center;padding:12px 0}
+
+/* Fundo com as cores do LeoGo */
+body{color:#fff;background:#003a9e}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22260%22%20height%3D%22260%22%20viewBox%3D%220%200%20260%20260%22%20fill%3D%22none%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cg%20stroke%3D%22%23fff%22%20opacity%3D%22.16%22%3E%3Cpath%20d%3D%22M20%2045l40-18%2040%2018-40%2018zM38%2054v18q22%2014%2044%200V54M100%2045v24%22/%3E%3Cpath%20d%3D%22M150%20170q22-12%2045%202%2023-14%2045-2v38q-22-10-45%203-23-13-45-3zM195%20172v39%22/%3E%3Ccircle%20cx%3D%2255%22%20cy%3D%22190%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%22205%22%20cy%3D%22105%22%20r%3D%223%22/%3E%3C/g%3E%0A%3Cg%20stroke%3D%22%23ffe600%22%20opacity%3D%22.35%22%3E%3Cpath%20d%3D%22M145%2075q45-5%2070-45M195%2030h20v20%22/%3E%3Cpath%20d%3D%22M30%20235q30-3%2048-30M62%20205h16v16%22/%3E%3Cpath%20d%3D%22M122%20120v18M113%20129h18%22/%3E%3C/g%3E%3C/svg%3E") repeat,radial-gradient(circle at 85% 8%,#2f86ff 0,transparent 45%),linear-gradient(160deg,#005bef,#00257a)}
+main>p,main>h1~p{color:#fff}
+main>h2{color:#ffe600}
+.box{color:var(--ink);box-shadow:0 8px 24px #00133f55}
+.btn{background:#ffe600;color:#00257a}
+.logo{box-shadow:0 8px 28px #00133f66;border:2px solid #ffffff55}
 </style>
 </head>
 <body>
