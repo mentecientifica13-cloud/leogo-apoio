@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apoie o projecto LeoGo</title>
+<style>
+:root{--bg:#eef3ff;--card:#fff;--ink:#14213d;--mut:#55617d;--acc:#2447d6;--line:#cdd7f0}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1430;--card:#172046;--ink:#eef1ff;--mut:#aab4d6;--acc:#8ea6ff;--line:#2d3968}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding:24px 16px}
+main{max-width:520px;margin:auto}
+h1{font-size:2.2rem;line-height:1.15;margin-bottom:8px}
+h2{font-size:1.15rem;margin:28px 0 8px}
+p,small{color:var(--mut)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+.row{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row div{flex:1;min-width:0;word-break:break-all}
+.row small{display:block}
+button,.btn{font:inherit;font-weight:600;background:var(--acc);color:var(--bg);border:0;border-radius:8px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+.qr{background:#fff;padding:14px;width:208px;margin:12px auto;border-radius:8px}
+.center{text-align:center;padding:12px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Apoie o LeoGo</h1>
+<p>O LeoGo é um app de vídeos para aprender Biologia, Física, Matemática e Química. A sua contribuição ajuda o projecto a crescer.</p>
+
+<h2>Moçambique</h2>
+<div class="box" id="mz"></div>
+
+<h2>Criptomoeda (Binance)</h2>
+<div class="box"><div id="cr"></div><div class="center"><div class="qr" id="qrUsdt"></div><small>Envie apenas USDT (TRC-20) ou TRX, pela rede TRON. Noutra rede, o dinheiro pode perder-se.</small></div></div>
+
+<h2>Partilhar esta página</h2>
+<div class="box center"><div class="qr" id="qrPage"></div><p id="link"></p><button id="down">Baixar código QR</button></div>
+
+<p class="center"><a class="btn" href="https://wa.me/258863444644?text=Ol%C3%A1!%20Quero%20apoiar%20o%20projecto%20LeoGo." target="_blank" rel="noopener">Falar no WhatsApp</a></p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// Depois de publicar, pode escrever aqui o link fixo da página (opcional)
+const SITE_URL = "";
+
+const MZ = "Gonsalves Eduardo Campira Fernando";
+function rows(id, list){
+  const box = document.getElementById(id);
+  list.forEach(([nome, valor, titular]) => {
+    const r = document.createElement("div");
+    r.className = "row";
+    r.innerHTML = `<div><small>${nome}</small><strong>${valor}</strong><small>${titular}</small></div><button>Copiar</button>`;
+    r.querySelector("button").onclick = e => copy(valor, e.target);
+    box.appendChild(r);
+  });
+}
+async function copy(text, btn){
+  const old = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = "Copiado"; }
+  catch { prompt("Copie:", text); return; }
+  setTimeout(() => btn.textContent = old, 1500);
+}
+rows("mz", [
+  ["M-Pesa", "844805340", "Titular: " + MZ],
+  ["e-Mola", "878383734", "Titular: " + MZ],
+  ["Mbim (conta)", "826073535", "Titular: " + MZ],
+  ["NIB", "000100000082607353557", "Titular: " + MZ],
+  ["WhatsApp", "+258863444644", "Envie o comprovativo"]
+]);
+rows("cr", [["USDT TRC-20 / TRX", "TKwZz3a4Tas9f9wKxkmwDUnSADYnoE5YUx", "Rede TRON"]]);
+
+const url = SITE_URL || (location.protocol.startsWith("http") ? location.href : "");
+if (window.QRCode){
+  const qr = (id, text) => new QRCode(document.getElementById(id), {text, width:180, height:180, correctLevel: QRCode.CorrectLevel.M});
+  qr("qrUsdt", "TKwZz3a4Tas9f9wKxkmwDUnSADYnoE5YUx");
+  if (url) qr("qrPage", url);
+}
+const link = document.getElementById("link"), down = document.getElementById("down");
+link.textContent = url || "O código QR desta página aparece depois de publicada.";
+if (!url){ document.getElementById("qrPage").hidden = true; down.hidden = true; }
+down.onclick = () => {
+  const c = document.querySelector("#qrPage canvas");
+  if (!c) return;
+  const out = document.createElement("canvas");
+  out.width = out.height = 220;
+  const x = out.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0,0,220,220); x.drawImage(c,20,20);
+  const a = document.createElement("a");
+  a.href = out.toDataURL(); a.download = "leogo-qr.png"; a.click();
+};
+</script>
+</body>
+</html>
